@@ -51,4 +51,8 @@
   .btn-ghost { @apply border-[1.5px] border-white/50 text-white hover:bg-white/10; }
   .btn-dark { @apply bg-forest text-white hover:bg-forest-2; }
   .section { @apply py-16 sm:py-24; }
+  /* Map color treatments, picked with mapStyle in src/lib/site.js. */
+  .map-sage { filter: saturate(.55) sepia(.18) hue-rotate(35deg) contrast(.96) brightness(1.02); }
+  .map-paper { filter: sepia(.5) saturate(.75) contrast(.94) brightness(1.03); }
+  .map-forest { filter: grayscale(1) contrast(.92) brightness(1.05); }
 }
