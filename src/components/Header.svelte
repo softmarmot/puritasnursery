@@ -5,6 +5,7 @@
 
   const links = [
     { href: '#shop', label: 'What we grow' },
+    { href: '#catalog', label: 'Catalog' },
     { href: '#bulk', label: 'Bulk & delivery' },
     { href: '#events', label: 'Events' },
     { href: '#story', label: 'Our story' },
@@ -25,13 +26,13 @@
       </span>
       <span class="leading-none">
         <span class="block font-serif text-lg font-semibold text-forest lg:text-[21px]">{business.shortName}</span>
-        <span class="mt-1 block text-[10.5px] font-semibold tracking-[0.12em] text-muted uppercase lg:text-xs">
+        <span class="mt-1 block text-[10.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-muted uppercase lg:text-xs">
           Garden Center · Since {business.founded}
         </span>
       </span>
     </a>
 
-    <nav class="hidden gap-7 text-[15px] font-medium lg:flex" aria-label="Main">
+    <nav class="hidden gap-5 text-[15px] font-medium whitespace-nowrap lg:flex xl:gap-7" aria-label="Main">
       {#each links as link}
         <a href={link.href} class="text-ink/85 no-underline hover:text-clay">{link.label}</a>
       {/each}
