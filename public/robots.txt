@@ -1,2 +1,5 @@
+# Crawling stays allowed on purpose: search engines must be able to fetch the
+# pages to see their "noindex" tag (allowIndexing in src/lib/site.js).
+# Blocking them here would hide that tag and can leave the URLs listed.
 User-agent: *
 Allow: /
