@@ -1,20 +1,65 @@
 <script>
+  import { onMount } from 'svelte';
   import { faBars, faXmark, faPhone, faSeedling } from '@fortawesome/free-solid-svg-icons';
   import Icon from '../lib/Icon.svelte';
   import { business, telHref } from '../lib/site.js';
 
   // home: prefix for in-page links ('' on the home page, './' elsewhere).
-  // current: 'catalog' highlights the Catalog link on that page.
+  // current: fixed highlight on other pages ('catalog' on the catalog page).
+  // On the home page the highlight follows the section on screen instead.
   let { home = '', current = '' } = $props();
 
   const links = $derived([
-    { href: `${home}#shop`, label: 'What we grow' },
+    { href: `${home}#shop`, label: 'What we grow', id: 'shop' },
     { href: './catalog.html', label: 'Catalog', id: 'catalog' },
-    { href: `${home}#bulk`, label: 'Bulk & delivery' },
-    { href: `${home}#events`, label: 'Events' },
-    { href: `${home}#story`, label: 'Our story' },
-    { href: `${home}#visit`, label: 'Visit' }
+    { href: `${home}#bulk`, label: 'Bulk & delivery', id: 'bulk' },
+    { href: `${home}#events`, label: 'Events', id: 'events' },
+    { href: `${home}#story`, label: 'Our story', id: 'story' },
+    { href: `${home}#visit`, label: 'Visit', id: 'visit' }
   ]);
+
+  // Sections on the home page, in order, and the menu item each one lights up.
+  const sections = [
+    ['top', ''],
+    ['shop', 'shop'],
+    ['catalog', 'catalog'],
+    ['bulk', 'bulk'],
+    ['events', 'events'],
+    ['story', 'story'],
+    ['visit', 'visit'],
+    ['contact', 'visit']
+  ];
+
+  let spied = $state('');
+  const active = $derived(current || spied);
+
+  onMount(() => {
+    if (current) return;
+    const els = sections.map(([id, item]) => [document.getElementById(id), item]).filter(([el]) => el);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // The open phone menu pushes the page down; keep the highlight as it was.
+      if (open) return;
+      // The section crossing a line a third of the way down the screen wins.
+      const line = innerHeight / 3;
+      let item = '';
+      for (const [el, it] of els) if (el.getBoundingClientRect().top <= line) item = it;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) item = els.at(-1)[1];
+      spied = item;
+    };
+    const onScroll = () => (frame ||= requestAnimationFrame(update));
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    update();
+    return () => {
+      removeEventListener('scroll', onScroll);
+      removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  });
+
+  const ariaFor = (id) => (id !== active ? undefined : current ? 'page' : 'location');
 
   let open = $state(false);
   const close = () => (open = false);
@@ -40,8 +85,9 @@
       {#each links as link}
         <a
           href={link.href}
-          class="no-underline hover:text-clay {current && link.id === current ? 'text-clay' : 'text-ink/85'}"
-          aria-current={current && link.id === current ? 'page' : undefined}>{link.label}</a
+          class="relative py-1 no-underline transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-clay after:transition-transform hover:text-clay
+            {link.id === active ? 'text-clay after:scale-x-100' : 'text-ink/85 after:scale-x-0'}"
+          aria-current={ariaFor(link.id)}>{link.label}</a
         >
       {/each}
     </nav>
@@ -70,7 +116,9 @@
           <li class="border-b border-line last:border-0">
             <a
               href={link.href}
-              class="block py-3.5 text-lg font-medium text-forest no-underline"
+              class="block border-l-[3px] py-3.5 pl-3 text-lg font-medium no-underline
+                {link.id === active ? 'border-clay text-clay' : 'border-transparent text-forest'}"
+              aria-current={ariaFor(link.id)}
               onclick={close}>{link.label}</a
             >
           </li>
