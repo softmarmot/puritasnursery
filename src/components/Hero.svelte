@@ -1,15 +1,22 @@
 <script>
   import { faLocationDot, faPhone, faSeedling } from '@fortawesome/free-solid-svg-icons';
   import Icon from '../lib/Icon.svelte';
-  import HeroArt from './art/HeroArt.svelte';
+  import HeroScene from './art/HeroScene.svelte';
   import { business, heroBadge, telHref } from '../lib/site.js';
 
   const years = new Date().getFullYear() - business.founded;
 </script>
 
-<section id="top" class="overflow-hidden bg-forest text-white">
-  <div class="wrap grid items-center gap-9 pt-10 pb-14 lg:grid-cols-[1.05fr_.95fr] lg:gap-12 lg:pt-[72px] lg:pb-[88px]">
-    <div>
+<section id="top" class="relative isolate overflow-hidden bg-forest text-white">
+  <HeroScene />
+  <!-- Shade behind the text so it stays readable over the light sky. -->
+  <div
+    class="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,41,29,.84)_0%,rgba(22,41,29,.74)_60%,rgba(22,41,29,.5)_100%)] lg:bg-[linear-gradient(90deg,rgba(22,41,29,.9)_0%,rgba(22,41,29,.78)_38%,rgba(22,41,29,.2)_62%,rgba(22,41,29,0)_75%)]"
+    aria-hidden="true"
+  ></div>
+
+  <div class="wrap relative grid min-h-[620px] items-center gap-9 pt-10 pb-14 lg:min-h-[720px] lg:grid-cols-[1.05fr_.95fr] lg:gap-12 lg:pt-[72px] lg:pb-[88px]">
+    <div class="[text-shadow:0_1px_18px_rgba(22,41,29,.35)]">
       <p class="eyebrow text-sun">{business.neighborhood}, Cleveland · Family owned</p>
       <h1 class="mt-4 text-[clamp(40px,5.6vw,68px)] text-white">
         A hundred years of <em class="mr-[.08em] font-medium text-sun italic">growing</em> in West Park.
@@ -36,13 +43,9 @@
       </dl>
     </div>
 
-    <div class="relative mx-auto w-full max-w-[560px] lg:max-w-none lg:pl-[18px]">
-      <div class="aspect-square overflow-hidden rounded-[28px] shadow-[0_30px_60px_-20px_rgba(0,0,0,.5)]">
-        <!-- Placeholder illustration: replace with a real photo of the greenhouse -->
-        <HeroArt />
-      </div>
+    <div class="flex items-end justify-start lg:h-full lg:items-start lg:justify-end lg:pt-2">
       <div
-        class="absolute bottom-3 left-3 flex items-center gap-3 rounded-[18px] bg-paper px-[18px] py-3.5 text-ink shadow-[0_18px_40px_-12px_rgba(0,0,0,.45)] lg:bottom-7 lg:-left-[18px]"
+        class="flex items-center gap-3 rounded-[18px] bg-paper px-[18px] py-3.5 text-ink shadow-[0_18px_40px_-12px_rgba(0,0,0,.45)]"
       >
         <span class="grid size-[42px] place-items-center rounded-xl bg-sage text-xl text-forest">
           <Icon icon={faSeedling} />
