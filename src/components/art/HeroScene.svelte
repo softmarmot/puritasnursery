@@ -8,13 +8,35 @@
   const speeds = [0.45, 0.3, 0.15, 0];
   let layers = $state([]);
 
+  // Potted plants grow out of their pots as the hero scrolls away. Each one
+  // scales from its pot rim; [center x in pot units, max extra size, delay].
+  const growth = [
+    [30, 0.55, 0],
+    [35, 0.6, 0.08],
+    [32, 0.5, 0.16],
+    [29, 0.75, 0.04]
+  ];
+  let plants = $state([]);
+
   onMount(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame = 0;
     const update = () => {
       frame = 0;
-      const y = Math.min(scrollY, innerHeight * 1.2);
+      // Never negative: the bounce above the page top on Mac and phones must not
+      // pull the layers up and uncover the section behind them.
+      const y = Math.max(0, Math.min(scrollY, innerHeight * 1.2));
       layers.forEach((el, i) => el && (el.style.transform = `translate3d(0, ${(y * speeds[i]).toFixed(1)}px, 0)`));
+      const progress = y / (innerHeight * 0.6);
+      plants.forEach((el, i) => {
+        if (!el) return;
+        const [cx, extra, delay] = growth[i];
+        const t = Math.min(1, Math.max(0, (progress - delay) / (1 - delay)));
+        const eased = 1 - (1 - t) ** 2;
+        const sx = 1 + extra * 0.6 * eased;
+        const sy = 1 + extra * eased;
+        el.setAttribute('transform', `translate(${cx} 0) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-cx} 0)`);
+      });
     };
     const onScroll = () => (frame ||= requestAnimationFrame(update));
     addEventListener('scroll', onScroll, { passive: true });
@@ -25,7 +47,9 @@
     };
   });
 
-  const box = 'absolute inset-0 h-full w-full will-change-transform';
+  // overflow-visible: each layer's art reaches above its box (the sky starts
+  // well above the top), so moving a layer down never uncovers a gap.
+  const box = 'absolute inset-0 h-full w-full overflow-visible will-change-transform';
   // On phones, frame the right part of the scene so the greenhouse stays whole.
   let narrow = $state(false);
   onMount(() => {
@@ -97,10 +121,35 @@
   <svg bind:this={layers[3]} class={box} viewBox={vb} preserveAspectRatio={ar}>
     <path d="M0 840 Q400 800 800 825 T1600 815 V900 H0Z" fill="#2a4f30" />
     <g transform="translate(930 790)">
-      <g transform="translate(0 0)"><path d="M0 0 H60 L52 60 H8Z" fill="#c8623a" /><rect x="-4" y="-6" width="68" height="12" rx="3" fill="#a94e2b" /><g fill="#f4a3b5"><circle cx="14" cy="-18" r="13" /><circle cx="34" cy="-26" r="14" /><circle cx="50" cy="-14" r="12" /></g></g>
-      <g transform="translate(150 6)"><path d="M0 0 H70 L60 60 H10Z" fill="#e5d3b3" /><rect x="-4" y="-6" width="78" height="12" rx="3" fill="#cdb995" /><g fill="#e9b949"><circle cx="16" cy="-20" r="15" /><circle cx="40" cy="-30" r="16" /><circle cx="60" cy="-16" r="13" /></g><g fill="#a94e2b"><circle cx="16" cy="-20" r="5" /><circle cx="40" cy="-30" r="5" /><circle cx="60" cy="-16" r="4" /></g></g>
-      <g transform="translate(310 -2)"><path d="M0 0 H64 L56 64 H8Z" fill="#c8623a" /><rect x="-4" y="-6" width="72" height="12" rx="3" fill="#a94e2b" /><g fill="#8c5bb5"><circle cx="16" cy="-18" r="13" /><circle cx="34" cy="-28" r="14" /><circle cx="52" cy="-16" r="12" /></g></g>
-      <g transform="translate(470 6)"><path d="M0 0 H58 L50 56 H8Z" fill="#e5d3b3" /><rect x="-4" y="-6" width="66" height="12" rx="3" fill="#cdb995" /><path d="M29 -6 C10 -40 0 -60 6 -70 M29 -6 C30 -45 32 -60 30 -76 M29 -6 C46 -40 56 -58 52 -70" stroke="#3f6e3f" stroke-width="6" fill="none" stroke-linecap="round" /></g>
+      <!-- Each plant is drawn behind its pot, so it grows up out of the soil. -->
+      <g transform="translate(0 0)">
+        <g bind:this={plants[0]}>
+          <path d="M30 20 C28 0 18 -6 14 -18 M30 20 C32 0 34 -10 34 -26 M30 20 C34 2 46 -4 50 -14" stroke="#3f6e3f" stroke-width="4" fill="none" stroke-linecap="round" />
+          <g fill="#f4a3b5"><circle cx="14" cy="-18" r="13" /><circle cx="34" cy="-26" r="14" /><circle cx="50" cy="-14" r="12" /></g>
+        </g>
+        <path d="M0 0 H60 L52 60 H8Z" fill="#c8623a" /><rect x="-4" y="-6" width="68" height="12" rx="3" fill="#a94e2b" />
+      </g>
+      <g transform="translate(150 6)">
+        <g bind:this={plants[1]}>
+          <path d="M35 20 C30 0 20 -8 16 -20 M35 20 C36 0 40 -14 40 -30 M35 20 C40 2 56 -6 60 -16" stroke="#3f6e3f" stroke-width="4" fill="none" stroke-linecap="round" />
+          <g fill="#e9b949"><circle cx="16" cy="-20" r="15" /><circle cx="40" cy="-30" r="16" /><circle cx="60" cy="-16" r="13" /></g>
+          <g fill="#a94e2b"><circle cx="16" cy="-20" r="5" /><circle cx="40" cy="-30" r="5" /><circle cx="60" cy="-16" r="4" /></g>
+        </g>
+        <path d="M0 0 H70 L60 60 H10Z" fill="#e5d3b3" /><rect x="-4" y="-6" width="78" height="12" rx="3" fill="#cdb995" />
+      </g>
+      <g transform="translate(310 -2)">
+        <g bind:this={plants[2]}>
+          <path d="M32 20 C28 0 18 -6 16 -18 M32 20 C33 0 34 -12 34 -28 M32 20 C36 2 48 -6 52 -16" stroke="#3f6e3f" stroke-width="4" fill="none" stroke-linecap="round" />
+          <g fill="#8c5bb5"><circle cx="16" cy="-18" r="13" /><circle cx="34" cy="-28" r="14" /><circle cx="52" cy="-16" r="12" /></g>
+        </g>
+        <path d="M0 0 H64 L56 64 H8Z" fill="#c8623a" /><rect x="-4" y="-6" width="72" height="12" rx="3" fill="#a94e2b" />
+      </g>
+      <g transform="translate(470 6)">
+        <g bind:this={plants[3]}>
+          <path d="M29 20 C10 -40 0 -60 6 -70 M29 20 C30 -45 32 -60 30 -76 M29 20 C46 -40 56 -58 52 -70" stroke="#3f6e3f" stroke-width="6" fill="none" stroke-linecap="round" />
+        </g>
+        <path d="M0 0 H58 L50 56 H8Z" fill="#e5d3b3" /><rect x="-4" y="-6" width="66" height="12" rx="3" fill="#cdb995" />
+      </g>
     </g>
   </svg>
 </div>
