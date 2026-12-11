@@ -1,48 +1,209 @@
 <script>
-  // Night scene behind the Holiday Train card, in three parallax layers:
-  // sky and stars (farthest), lit trees, then the track and train.
-  import { parallax } from '../../lib/parallax.js';
+  // Night scene behind the Holiday Train card. The landscape scrolls past
+  // sideways in layers (stars slowest, near trees fastest) so the train looks
+  // like it's running. The train rocks, its wheels turn and the chimney puffs
+  // steam. Animation pauses off screen and is off under reduced motion.
+  import { onMount } from 'svelte';
 
-  // Layers are taller than the card so their edges never show while moving.
-  const layer = 'absolute inset-x-0 -top-[14%] -bottom-[14%] h-[128%] w-full';
-  const vb = '0 0 600 540';
-  const ar = 'xMidYMid slice';
+  let root;
+  let running = $state(false);
+
+  onMount(() => {
+    const io = new IntersectionObserver(([e]) => (running = e.isIntersecting), { rootMargin: '100px' });
+    io.observe(root);
+    return () => io.disconnect();
+  });
+
+  // One 600-wide tile per layer; each is drawn twice side by side and slides
+  // left by exactly one tile, so the loop is seamless.
+  const stars = [
+    [30, 60, 2], [95, 140, 1.4], [160, 110, 1.6], [215, 30, 1.8], [250, 190, 1.4], [300, 50, 2.2], [350, 130, 1.4],
+    [420, 90, 1.6], [470, 200, 1.4], [540, 40, 2], [575, 150, 1.6], [120, 215, 1.2], [385, 220, 1.2]
+  ];
+  const nearTrees = [
+    [70, 110, 50], [235, 80, 38], [420, 140, 60], [545, 95, 44]
+  ]; // [x, height, half width]
+  const lights = ['#e9b949', '#f4a3b5', '#e9b949', '#fbe7b5'];
 </script>
 
-<div class="absolute inset-0 overflow-hidden bg-[#1b3326]" aria-hidden="true">
-  <svg class={layer} viewBox={vb} preserveAspectRatio={ar} use:parallax={{ depth: 0.22, max: 70 }}>
-    <rect y="-100" width="600" height="740" fill="#1b3326" />
-    <g fill="#fff" opacity=".7">
-      <circle cx="60" cy="60" r="2" /><circle cx="160" cy="110" r="1.6" /><circle cx="300" cy="50" r="2.2" /><circle cx="420" cy="90" r="1.6" />
-      <circle cx="540" cy="40" r="2" /><circle cx="500" cy="160" r="1.4" /><circle cx="230" cy="170" r="1.6" />
-      <circle cx="110" cy="10" r="1.4" /><circle cx="370" cy="-20" r="1.8" /><circle cx="580" cy="120" r="1.4" /><circle cx="20" cy="150" r="1.6" />
+<div bind:this={root} class="train-scene absolute inset-0 overflow-hidden bg-[#1b3326]" class:running aria-hidden="true">
+  <svg viewBox="0 0 600 540" preserveAspectRatio="xMidYMid slice" class="block h-full w-full">
+    <defs>
+      <linearGradient id="ts-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#14261c" /><stop offset="1" stop-color="#1f3d2b" />
+      </linearGradient>
+      <mask id="ts-crescent">
+        <rect width="600" height="540" fill="#fff" />
+        <circle cx="480" cy="64" r="20" fill="#000" />
+      </mask>
+    </defs>
+    <rect width="600" height="540" fill="url(#ts-sky)" />
+
+    <!-- moon: too far away to move -->
+    <circle cx="470" cy="70" r="22" fill="#f7e9c2" opacity=".9" mask="url(#ts-crescent)" />
+
+    <!-- stars -->
+    <g class="slide slow">
+      {#each [0, 600] as dx}
+        <g transform="translate({dx} 0)" fill="#fff" opacity=".75">
+          {#each stars as [x, y, r]}<circle cx={x} cy={y} {r} />{/each}
+        </g>
+      {/each}
     </g>
-    <circle cx="470" cy="70" r="22" fill="#f7e9c2" opacity=".9" />
-    <circle cx="480" cy="64" r="20" fill="#1b3326" />
-  </svg>
-  <svg class={layer} viewBox={vb} preserveAspectRatio={ar} use:parallax={{ depth: 0.1, max: 40 }}>
-    <path d="M80 330 l50-110 l50 110z M420 320 l60-140 l60 140z" fill="#2f5a35" />
-    <path d="M0 330 l30-60 l30 60z M560 330 l25-55 l25 55z" fill="#264a2d" />
-    <g fill="#e9b949">
-      <circle cx="110" cy="290" r="4" /><circle cx="150" cy="300" r="4" /><circle cx="130" cy="260" r="4" />
-      <circle cx="460" cy="280" r="4" /><circle cx="500" cy="250" r="4" /><circle cx="520" cy="295" r="4" />
+
+    <!-- far hills with distant trees -->
+    <g class="slide mid">
+      {#each [0, 600] as dx}
+        <g transform="translate({dx} 0)">
+          <path d="M0 300 Q75 255 150 285 T300 280 T450 270 T600 300 V340 H0Z" fill="#203f2a" />
+          <g fill="#1a3624">
+            <path d="M40 300 l14-34 l14 34z M190 290 l12-30 l12 30z M330 290 l16-38 l16 38z M500 288 l12-28 l12 28z" />
+          </g>
+        </g>
+      {/each}
     </g>
-  </svg>
-  <svg class={layer} viewBox={vb} preserveAspectRatio={ar}>
-    <rect y="333" width="600" height="300" fill="#16291d" />
+
+    <!-- near trees with holiday lights -->
+    <g class="slide fast">
+      {#each [0, 600] as dx}
+        <g transform="translate({dx} 0)">
+          {#each nearTrees as [x, h, w], i}
+            <path d="M{x - w} 330 L{x} {330 - h} L{x + w} 330Z" fill={i % 2 ? '#2b5239' : '#2f5a35'} />
+            <g fill={lights[i]}>
+              <circle cx={x - w * 0.4} cy={330 - h * 0.25} r="3.5" />
+              <circle cx={x + w * 0.3} cy={330 - h * 0.4} r="3.5" />
+              <circle cx={x - w * 0.1} cy={330 - h * 0.6} r="3.5" />
+              <circle cx={x + w * 0.5} cy={330 - h * 0.12} r="3.5" />
+            </g>
+          {/each}
+        </g>
+      {/each}
+    </g>
+
+    <!-- ground and track: the rail is still, the sleepers rush past -->
+    <rect y="333" width="600" height="207" fill="#16291d" />
     <path d="M0 330 H600" stroke="#6b5a48" stroke-width="6" />
-    <path d="M0 340 H600" stroke="#6b5a48" stroke-width="3" stroke-dasharray="14 10" />
+    <path class="sleepers" d="M0 340 H600" stroke="#6b5a48" stroke-width="3" stroke-dasharray="14 10" />
+
+    <!-- train -->
     <g transform="translate(150 240)">
-      <rect x="0" y="20" width="110" height="60" rx="8" fill="#c8623a" />
-      <rect x="70" y="-10" width="40" height="40" rx="5" fill="#a94e2b" />
-      <rect x="12" y="0" width="22" height="26" rx="3" fill="#2f2f2f" />
-      <rect x="78" y="0" width="24" height="20" rx="3" fill="#f7d9a8" />
-      <circle cx="25" cy="84" r="13" fill="#2b2b2b" /><circle cx="85" cy="84" r="13" fill="#2b2b2b" />
-      <rect x="120" y="30" width="90" height="50" rx="6" fill="#4f7d4a" />
-      <circle cx="140" cy="84" r="11" fill="#2b2b2b" /><circle cx="190" cy="84" r="11" fill="#2b2b2b" />
-      <rect x="220" y="30" width="90" height="50" rx="6" fill="#e9b949" />
-      <circle cx="240" cy="84" r="11" fill="#2b2b2b" /><circle cx="290" cy="84" r="11" fill="#2b2b2b" />
-      <g fill="#fff" opacity=".9"><circle cx="20" cy="-14" r="10" /><circle cx="6" cy="-34" r="13" /><circle cx="-10" cy="-58" r="16" /></g>
+      <!-- steam, drifting back from the chimney -->
+      <g fill="#fff">
+        {#each [0, 1, 2, 3] as i}
+          <circle class="puff" style="animation-delay: {i * -0.6}s" cx="23" cy="-4" r="9" />
+        {/each}
+      </g>
+      <g class="rock">
+        <rect x="0" y="20" width="110" height="60" rx="8" fill="#c8623a" />
+        <rect x="70" y="-10" width="40" height="40" rx="5" fill="#a94e2b" />
+        <rect x="12" y="0" width="22" height="26" rx="3" fill="#2f2f2f" />
+        <rect x="78" y="0" width="24" height="20" rx="3" fill="#f7d9a8" />
+        <rect x="120" y="30" width="90" height="50" rx="6" fill="#4f7d4a" />
+        <rect x="220" y="30" width="90" height="50" rx="6" fill="#e9b949" />
+        <path d="M110 62 H120 M210 62 H220" stroke="#2b2b2b" stroke-width="4" />
+      </g>
+      {#each [[25, 84, 13], [85, 84, 13], [140, 84, 11], [190, 84, 11], [240, 84, 11], [290, 84, 11]] as [cx, cy, r]}
+        <g class="wheel" style="transform-origin: {cx}px {cy}px">
+          <circle {cx} {cy} {r} fill="#2b2b2b" />
+          <path d="M{cx - r + 3} {cy} H{cx + r - 3} M{cx} {cy - r + 3} V{cy + r - 3}" stroke="#6b6b6b" stroke-width="2" />
+          <circle {cx} {cy} r="2.5" fill="#9a9a9a" />
+        </g>
+      {/each}
     </g>
   </svg>
 </div>
+
+<style>
+  .slide,
+  .sleepers,
+  .puff,
+  .rock,
+  .wheel {
+    animation-play-state: paused;
+  }
+  .running .slide,
+  .running .sleepers,
+  .running .puff,
+  .running .rock,
+  .running .wheel {
+    animation-play-state: running;
+  }
+
+  .slide {
+    animation: slide linear infinite;
+  }
+  .slow {
+    animation-duration: 140s;
+  }
+  .mid {
+    animation-duration: 36s;
+  }
+  .fast {
+    animation-duration: 12s;
+  }
+  @keyframes slide {
+    to {
+      transform: translateX(-600px);
+    }
+  }
+
+  .sleepers {
+    animation: sleepers 0.35s linear infinite;
+  }
+  @keyframes sleepers {
+    to {
+      stroke-dashoffset: 24;
+    }
+  }
+
+  .rock {
+    animation: rock 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes rock {
+    to {
+      transform: translateY(-1.5px);
+    }
+  }
+
+  .wheel {
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .puff {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: puff 2.4s ease-out infinite;
+  }
+  @keyframes puff {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.4);
+    }
+    12% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-70px, -80px) scale(2.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide,
+    .sleepers,
+    .rock,
+    .wheel,
+    .puff {
+      animation: none;
+    }
+    .puff:nth-child(1) {
+      opacity: 0.9;
+    }
+  }
+</style>
