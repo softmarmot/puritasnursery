@@ -55,3 +55,4 @@ Until then, the form opens the visitor's email app with the message filled in.
 - [ ] Set up `business.formEndpoint`.
 - [ ] Replace `public/og-image.png` (link preview image) with a real photo, 1200 × 630.
 - [ ] Claim or update the Google Business Profile with the same hours, so search results match the site.
+- [ ] Replace the example plant catalog (`src/lib/catalog.js`) with real stock from Dale, then set `catalogIsExample = false` to hide the "Example listing" notice. Or remove `<Catalog />` from `App.svelte` if the catalog is not wanted.
