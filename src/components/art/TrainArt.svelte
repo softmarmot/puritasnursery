@@ -1,18 +1,54 @@
 <script>
-  // Night scene behind the Holiday Train card. The landscape scrolls past
-  // sideways in layers (stars slowest, near trees fastest) so the train looks
-  // like it's running. The train rocks, its wheels turn and the chimney puffs
-  // steam. Animation pauses off screen and is off under reduced motion.
+  // Night scene behind the Holiday Train card. The locomotive faces left, so
+  // as the visitor scrolls the landscape slides right in layers (stars
+  // slowest, near trees fastest), the sleepers rush past, the wheels turn and
+  // the train rocks: it runs while you scroll and stops when you stop. The
+  // chimney keeps puffing either way. Still under reduced motion.
   import { onMount } from 'svelte';
 
   let root;
   let running = $state(false);
+  let slides = $state([]);
+  let sleepers = $state();
+  let rock = $state();
+  let wheels = $state([]);
+
+  // How far each layer travels per pixel scrolled, in scene units.
+  const TRACK = 0.9;
+  const speeds = [0.03, 0.14, 0.45];
 
   onMount(() => {
-    const io = new IntersectionObserver(([e]) => (running = e.isIntersecting), { rootMargin: '100px' });
+    const io = new IntersectionObserver(([e]) => (running = e.isIntersecting), { rootMargin: '200px' });
     io.observe(root);
-    return () => io.disconnect();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => io.disconnect();
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const box = root.getBoundingClientRect();
+      if (box.bottom < -200 || box.top > innerHeight + 200) return;
+      const d = Math.max(0, scrollY) * TRACK;
+      // Each tile is 600 wide and drawn twice, so wrapping at 600 is seamless.
+      slides.forEach((el, i) => el && el.setAttribute('transform', `translate(${(((d * speeds[i]) % 600) - 600).toFixed(2)} 0)`));
+      sleepers?.setAttribute('stroke-dashoffset', (-(d % 24)).toFixed(2));
+      rock?.setAttribute('transform', `translate(0 ${(Math.sin(d / 9) * 1.3).toFixed(2)})`);
+      wheels.forEach((el, i) => {
+        if (!el) return;
+        const [cx, cy, r] = wheelSpecs[i];
+        el.setAttribute('transform', `rotate(${((-d / r) * 57.2958) % 360} ${cx} ${cy})`);
+      });
+    };
+    const onScroll = () => (frame ||= requestAnimationFrame(update));
+    addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      io.disconnect();
+      removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
   });
+
+  const wheelSpecs = [[25, 84, 13], [85, 84, 13], [140, 84, 11], [190, 84, 11], [240, 84, 11], [290, 84, 11]];
 
   // One 600-wide tile per layer; each is drawn twice side by side and slides
   // left by exactly one tile, so the loop is seamless.
@@ -43,7 +79,7 @@
     <circle cx="470" cy="70" r="22" fill="#f7e9c2" opacity=".9" mask="url(#ts-crescent)" />
 
     <!-- stars -->
-    <g class="slide slow">
+    <g bind:this={slides[0]} transform="translate(-600 0)">
       {#each [0, 600] as dx}
         <g transform="translate({dx} 0)" fill="#fff" opacity=".75">
           {#each stars as [x, y, r]}<circle cx={x} cy={y} {r} />{/each}
@@ -52,7 +88,7 @@
     </g>
 
     <!-- far hills with distant trees -->
-    <g class="slide mid">
+    <g bind:this={slides[1]} transform="translate(-600 0)">
       {#each [0, 600] as dx}
         <g transform="translate({dx} 0)">
           <path d="M0 300 Q75 255 150 285 T300 280 T450 270 T600 300 V340 H0Z" fill="#203f2a" />
@@ -64,7 +100,7 @@
     </g>
 
     <!-- near trees with holiday lights -->
-    <g class="slide fast">
+    <g bind:this={slides[2]} transform="translate(-600 0)">
       {#each [0, 600] as dx}
         <g transform="translate({dx} 0)">
           {#each nearTrees as [x, h, w], i}
@@ -83,17 +119,17 @@
     <!-- ground and track: the rail is still, the sleepers rush past -->
     <rect y="333" width="600" height="207" fill="#16291d" />
     <path d="M0 330 H600" stroke="#6b5a48" stroke-width="6" />
-    <path class="sleepers" d="M0 340 H600" stroke="#6b5a48" stroke-width="3" stroke-dasharray="14 10" />
+    <path bind:this={sleepers} d="M0 340 H600" stroke="#6b5a48" stroke-width="3" stroke-dasharray="14 10" />
 
     <!-- train -->
     <g transform="translate(150 240)">
-      <!-- steam, drifting back from the chimney -->
+      <!-- steam from the chimney (front of the train is on the left, so it trails right) -->
       <g fill="#fff">
         {#each [0, 1, 2, 3] as i}
           <circle class="puff" style="animation-delay: {i * -0.6}s" cx="23" cy="-4" r="9" />
         {/each}
       </g>
-      <g class="rock">
+      <g bind:this={rock}>
         <rect x="0" y="20" width="110" height="60" rx="8" fill="#c8623a" />
         <rect x="70" y="-10" width="40" height="40" rx="5" fill="#a94e2b" />
         <rect x="12" y="0" width="22" height="26" rx="3" fill="#2f2f2f" />
@@ -102,8 +138,8 @@
         <rect x="220" y="30" width="90" height="50" rx="6" fill="#e9b949" />
         <path d="M110 62 H120 M210 62 H220" stroke="#2b2b2b" stroke-width="4" />
       </g>
-      {#each [[25, 84, 13], [85, 84, 13], [140, 84, 11], [190, 84, 11], [240, 84, 11], [290, 84, 11]] as [cx, cy, r]}
-        <g class="wheel" style="transform-origin: {cx}px {cy}px">
+      {#each wheelSpecs as [cx, cy, r], i}
+        <g bind:this={wheels[i]}>
           <circle {cx} {cy} {r} fill="#2b2b2b" />
           <path d="M{cx - r + 3} {cy} H{cx + r - 3} M{cx} {cy - r + 3} V{cy + r - 3}" stroke="#6b6b6b" stroke-width="2" />
           <circle {cx} {cy} r="2.5" fill="#9a9a9a" />
@@ -114,71 +150,15 @@
 </div>
 
 <style>
-  .slide,
-  .sleepers,
-  .puff,
-  .rock,
-  .wheel {
-    animation-play-state: paused;
-  }
-  .running .slide,
-  .running .sleepers,
-  .running .puff,
-  .running .rock,
-  .running .wheel {
-    animation-play-state: running;
-  }
-
-  .slide {
-    animation: slide linear infinite;
-  }
-  .slow {
-    animation-duration: 140s;
-  }
-  .mid {
-    animation-duration: 36s;
-  }
-  .fast {
-    animation-duration: 12s;
-  }
-  @keyframes slide {
-    to {
-      transform: translateX(-600px);
-    }
-  }
-
-  .sleepers {
-    animation: sleepers 0.35s linear infinite;
-  }
-  @keyframes sleepers {
-    to {
-      stroke-dashoffset: 24;
-    }
-  }
-
-  .rock {
-    animation: rock 0.5s ease-in-out infinite alternate;
-  }
-  @keyframes rock {
-    to {
-      transform: translateY(-1.5px);
-    }
-  }
-
-  .wheel {
-    animation: spin 0.7s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
   .puff {
     opacity: 0;
     transform-box: fill-box;
     transform-origin: center;
     animation: puff 2.4s ease-out infinite;
+    animation-play-state: paused;
+  }
+  .running .puff {
+    animation-play-state: running;
   }
   @keyframes puff {
     0% {
@@ -190,19 +170,15 @@
     }
     100% {
       opacity: 0;
-      transform: translate(-70px, -80px) scale(2.2);
+      transform: translate(45px, -85px) scale(2.2);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .slide,
-    .sleepers,
-    .rock,
-    .wheel,
     .puff {
       animation: none;
     }
-    .puff:nth-child(1) {
+    .puff:first-child {
       opacity: 0.9;
     }
   }
