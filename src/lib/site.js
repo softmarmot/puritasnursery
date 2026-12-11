@@ -1,6 +1,10 @@
 // All business facts live here. Edit this file to change hours, phone,
 // address or links; the page and the Google (schema.org) data both read it.
 
+// While false, every page tells search engines not to index it or follow its
+// links (<meta name="robots" content="noindex, nofollow">). Set to true at launch.
+export const allowIndexing = false;
+
 export const business = {
   name: 'Puritas Nursery & Garden Center',
   shortName: 'Puritas Nursery',

@@ -47,6 +47,7 @@ Until then, the form opens the visitor's email app with the message filled in.
 
 ## Before launch
 
+- [ ] Set `allowIndexing = true` in `src/lib/site.js`. Until then every page carries `noindex, nofollow`, so search engines leave the site out of results.
 - [ ] Confirm current hours with Dale (these are the old "Summer Hours").
 - [ ] Replace the illustrations (`src/components/art/`) with real photos of the greenhouse and the train display. Put images in `src/assets/` and import them so Vite optimizes the paths.
 - [ ] Confirm the Holiday Train Display dates (currently "November – December").
