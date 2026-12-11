@@ -20,6 +20,14 @@ export const catalogCategories = [
   { id: 'baskets', label: 'Hanging baskets' }
 ];
 
+// Options on the plant request form (catalog page). Confirm with Dale which
+// of these he actually offers, and edit or remove as needed.
+export const requestTypes = [
+  { id: 'stock', label: 'Do you have it?', text: "Ask whether a plant is in stock right now, even if it isn't listed here." },
+  { id: 'order', label: 'Order it for me', text: "Ask us to bring in a plant or variety we don't usually carry." },
+  { id: 'grow', label: 'Grow it next season', text: 'Ask us to grow something for next year, like a favorite tomato or a big batch for an event.' }
+];
+
 export const seasons = [
   { id: 'spring', label: 'Spring' },
   { id: 'summer', label: 'Summer' },

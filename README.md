@@ -52,7 +52,8 @@ Until then, the form opens the visitor's email app with the message filled in.
 - [ ] Confirm the Holiday Train Display dates (currently "November – December").
 - [ ] Check the Cheers quote wording against the City Council resolution.
 - [ ] Add the Facebook/Instagram links in `business.social` if they exist.
-- [ ] Set up `business.formEndpoint`.
+- [ ] Set up `business.formEndpoint` (used by both the contact form and the catalog's plant request form; until then both open the visitor's email app).
+- [ ] Confirm with Dale which plant request options he offers (`requestTypes` in `src/lib/catalog.js`), especially "Grow it next season".
 - [ ] Replace `public/og-image.png` (link preview image) with a real photo, 1200 × 630.
 - [ ] Claim or update the Google Business Profile with the same hours, so search results match the site.
 - [ ] Replace the example plant catalog (`src/lib/catalog.js`, shown on `catalog.html` with a teaser on the home page) with real stock from Dale, then set `catalogIsExample = false` to hide the "Example listing" notice.

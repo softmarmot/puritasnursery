@@ -7,7 +7,7 @@
 
   const credited = Object.values(plantPhotos).length > 0;
 
-  let query = $state('');
+  let { query = $bindable('') } = $props();
   let category = $state('all');
   let light = $state('any');
   let season = $state('any');
@@ -131,14 +131,27 @@
           <PlantCard plant={p} />
         {/each}
       </ul>
+      <p class="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[15px] text-muted">
+        <span>Don't see what you're looking for? We may have it in stock even if it isn't listed.</span>
+        <a href={telHref} class="font-semibold text-clay">Call {business.phone}</a>
+        <span>or</span>
+        <a href="#request" class="font-semibold text-clay">send a plant request</a>
+      </p>
     {:else}
       <div class="rounded-[22px] border border-dashed border-line bg-paper px-6 py-12 text-center text-muted">
-        <p class="text-lg">No plants match those filters.</p>
-        <p class="mt-1">
-          Try a different search, or <a href={telHref} class="font-semibold text-clay">give us a call</a>; we may
-          have it anyway.
+        <p class="text-lg text-forest">Nothing in the catalog matches that.</p>
+        <p class="mx-auto mt-1 max-w-[34em]">
+          That doesn't mean we don't have it. Not everything in the greenhouses is listed here, so
+          <a href={telHref} class="font-semibold text-clay">give us a call</a> or send us a request.
         </p>
-        <button type="button" class="btn btn-dark mt-5" onclick={reset}>Clear filters</button>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <a href="#request" class="btn btn-primary"
+            >{query.trim() ? `Ask us about “${query.trim()}”` : 'Send a plant request'}</a
+          >
+          <button type="button" class="btn border border-line bg-paper text-forest hover:border-forest" onclick={reset}
+            >Clear filters</button
+          >
+        </div>
       </div>
     {/if}
   </div>
