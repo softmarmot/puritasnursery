@@ -8,6 +8,10 @@
     { href: business.social.instagram, icon: faInstagram, label: 'Instagram' }
   ].filter((s) => s.href);
 
+  // Prefix for in-page links, so they lead back to the home page from other pages.
+  let { home = '' } = $props();
+  const link = (href) => (href.startsWith('#') ? home + href : href);
+
   const year = new Date().getFullYear();
 </script>
 
@@ -29,14 +33,14 @@
         {/if}
       </div>
       {#each [
-        { title: 'Shop', links: [['#shop', 'Plants & flowers'], ['#bulk', 'Bulk supplies'], ['#shop', 'Firewood'], ['#shop', 'Gift certificates']] },
+        { title: 'Shop', links: [['#shop', 'Plants & flowers'], ['./catalog.html', 'Plant catalog'], ['#bulk', 'Bulk supplies'], ['#shop', 'Firewood'], ['#shop', 'Gift certificates']] },
         { title: 'Visit', links: [['#visit', 'Hours'], [directionsHref, 'Directions'], ['#events', 'Events'], ['#story', 'Our story']] }
       ] as col}
         <div>
           <h4 class="mb-3.5 text-sm font-semibold tracking-[0.1em] text-white uppercase">{col.title}</h4>
           <ul class="grid gap-2">
             {#each col.links as [href, label]}
-              <li><a {href} class="no-underline hover:text-white">{label}</a></li>
+              <li><a href={link(href)} class="no-underline hover:text-white">{label}</a></li>
             {/each}
           </ul>
         </div>

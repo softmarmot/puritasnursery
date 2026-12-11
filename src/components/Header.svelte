@@ -3,14 +3,18 @@
   import Icon from '../lib/Icon.svelte';
   import { business, telHref } from '../lib/site.js';
 
-  const links = [
-    { href: '#shop', label: 'What we grow' },
-    { href: '#catalog', label: 'Catalog' },
-    { href: '#bulk', label: 'Bulk & delivery' },
-    { href: '#events', label: 'Events' },
-    { href: '#story', label: 'Our story' },
-    { href: '#visit', label: 'Visit' }
-  ];
+  // home: prefix for in-page links ('' on the home page, './' elsewhere).
+  // current: 'catalog' highlights the Catalog link on that page.
+  let { home = '', current = '' } = $props();
+
+  const links = $derived([
+    { href: `${home}#shop`, label: 'What we grow' },
+    { href: './catalog.html', label: 'Catalog', id: 'catalog' },
+    { href: `${home}#bulk`, label: 'Bulk & delivery' },
+    { href: `${home}#events`, label: 'Events' },
+    { href: `${home}#story`, label: 'Our story' },
+    { href: `${home}#visit`, label: 'Visit' }
+  ]);
 
   let open = $state(false);
   const close = () => (open = false);
@@ -20,7 +24,7 @@
 
 <header class="sticky top-0 z-20 border-b border-line bg-cream/95 backdrop-blur-md">
   <div class="wrap flex h-[66px] items-center justify-between gap-5 lg:h-[76px]">
-    <a href="#top" class="flex items-center gap-3 no-underline" onclick={close}>
+    <a href="{home}#top" class="flex items-center gap-3 no-underline" onclick={close}>
       <span class="grid size-[38px] place-items-center rounded-xl bg-forest text-xl text-sun lg:size-11">
         <Icon icon={faSeedling} />
       </span>
@@ -34,7 +38,11 @@
 
     <nav class="hidden gap-5 text-[15px] font-medium whitespace-nowrap lg:flex xl:gap-7" aria-label="Main">
       {#each links as link}
-        <a href={link.href} class="text-ink/85 no-underline hover:text-clay">{link.label}</a>
+        <a
+          href={link.href}
+          class="no-underline hover:text-clay {current && link.id === current ? 'text-clay' : 'text-ink/85'}"
+          aria-current={current && link.id === current ? 'page' : undefined}>{link.label}</a
+        >
       {/each}
     </nav>
 

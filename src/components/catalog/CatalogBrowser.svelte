@@ -1,20 +1,11 @@
 <script>
-  import {
-    faMagnifyingGlass,
-    faSun,
-    faCloudSun,
-    faCloud,
-    faLeaf,
-    faXmark,
-    faPhone,
-    faCircleInfo
-  } from '@fortawesome/free-solid-svg-icons';
-  import Icon from '../lib/Icon.svelte';
-  import { telHref, business } from '../lib/site.js';
-  import { plants, catalogCategories, seasons, lightLevels, catalogIsExample } from '../lib/catalog.js';
+  import { faMagnifyingGlass, faXmark, faPhone, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
+  import Icon from '../../lib/Icon.svelte';
+  import PlantCard from './PlantCard.svelte';
+  import { telHref, business } from '../../lib/site.js';
+  import { plants, catalogCategories, seasons, lightLevels, catalogIsExample, plantPhotos } from '../../lib/catalog.js';
 
-  const lightIcons = { sun: faSun, part: faCloudSun, shade: faCloud };
-  const labelOf = (list, id) => list.find((x) => x.id === id)?.label ?? id;
+  const credited = Object.values(plantPhotos).length > 0;
 
   let query = $state('');
   let category = $state('all');
@@ -51,12 +42,12 @@
     'w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-[15px] text-ink focus:border-forest';
 </script>
 
-<section id="catalog" class="section border-t border-line">
+<section id="catalog" class="pt-12 pb-16 sm:pt-16 sm:pb-24">
   <div class="wrap">
     <div class="mb-8 flex flex-wrap items-end justify-between gap-6">
       <div class="max-w-[640px]">
         <p class="eyebrow">Plant catalog</p>
-        <h2 class="h2 mt-3">Browse what's on the benches</h2>
+        <h1 class="mt-3 text-[clamp(34px,5vw,54px)]">Browse what's on the benches</h1>
         <p class="mt-3.5 text-lg text-muted">
           Search by name, or filter by sun and season to find the right plant for your yard. Stock changes
           week to week, so call to check before you drive over.
@@ -74,6 +65,7 @@
         <span>
           <strong>Example listing.</strong> These plants are sample entries to show how the catalog works. They
           aren't current inventory, and prices aren't listed. Call {business.phone} for what's in stock today.
+          {#if credited}Photos are freely licensed from Wikimedia Commons and show the type of plant, not our stock.{/if}
         </span>
       </p>
     {/if}
@@ -135,35 +127,8 @@
 
     {#if results.length}
       <ul class="grid gap-3.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-        {#each results as p (p.name)}
-          <li
-            class="flex flex-col rounded-[22px] border border-line bg-paper p-5 transition hover:-translate-y-[3px] hover:shadow-[0_20px_40px_-24px_rgba(31,61,43,.45)] sm:p-6"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-sage-2 text-[22px] text-forest-2">
-                <Icon icon={faLeaf} />
-              </span>
-              <span class="rounded-full bg-sage px-2.5 py-1 text-xs font-semibold text-forest"
-                >{labelOf(catalogCategories, p.category)}</span
-              >
-            </div>
-            <h3 class="mt-4 text-xl">{p.name}</h3>
-            <p class="text-[14px] text-muted italic">{p.latin}</p>
-            <p class="mt-2 flex-1 text-[15px] text-muted">{p.note}</p>
-            <div class="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-ink/80">
-              {#each p.light as l}
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1">
-                  <Icon icon={lightIcons[l]} class="text-sun" />{labelOf(lightLevels, l)}
-                </span>
-              {/each}
-              <span class="rounded-full border border-line px-2.5 py-1">
-                {p.seasons.map((s) => labelOf(seasons, s)).join(' · ')}
-              </span>
-              {#if p.tag}
-                <span class="rounded-full bg-sun px-2.5 py-1 font-semibold text-forest">{p.tag}</span>
-              {/if}
-            </div>
-          </li>
+        {#each results as p (p.id)}
+          <PlantCard plant={p} />
         {/each}
       </ul>
     {:else}
