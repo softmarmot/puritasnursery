@@ -18,10 +18,10 @@
 </a>
 
 <TopBar />
-<Header home="./" current="catalog" />
+<Header home="../" current="catalog" />
 <main id="main">
   <CatalogBrowser bind:query />
   <PlantRequest suggest={query} />
 </main>
-<Footer home="./" />
+<Footer home="../" />
 <CallBar />

@@ -4,14 +4,14 @@
   import Icon from '../lib/Icon.svelte';
   import { business, telHref } from '../lib/site.js';
 
-  // home: prefix for in-page links ('' on the home page, './' elsewhere).
+  // home: path back to the home page ('' on the home page, '../' on /catalog/).
   // current: fixed highlight on other pages ('catalog' on the catalog page).
   // On the home page the highlight follows the section on screen instead.
   let { home = '', current = '' } = $props();
 
   const links = $derived([
     { href: `${home}#shop`, label: 'What we grow', id: 'shop' },
-    { href: './catalog.html', label: 'Catalog', id: 'catalog' },
+    { href: `${home || './'}catalog/`, label: 'Catalog', id: 'catalog' },
     { href: `${home}#bulk`, label: 'Bulk & delivery', id: 'bulk' },
     { href: `${home}#events`, label: 'Events', id: 'events' },
     { href: `${home}#story`, label: 'Our story', id: 'story' },
