@@ -3,6 +3,8 @@
   import Icon from '../../lib/Icon.svelte';
   import { catalogCategories, seasons, lightLevels, plantPhotos } from '../../lib/catalog.js';
 
+  import { siteRoot } from '../../lib/paths.js';
+
   let { plant: p } = $props();
 
   const lightIcons = { sun: faSun, part: faCloudSun, shade: faCloud };
@@ -15,7 +17,7 @@
 >
   <div class="relative aspect-[4/3] bg-sage-2">
     {#if photo}
-      <img src={photo.src} alt={p.name} loading="lazy" class="size-full object-cover" />
+      <img src={siteRoot + photo.src} alt={p.name} loading="lazy" class="size-full object-cover" />
     {:else}
       <span class="grid size-full place-items-center text-[44px] text-forest-2/40"><Icon icon={faLeaf} /></span>
     {/if}

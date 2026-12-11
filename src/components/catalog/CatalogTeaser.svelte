@@ -18,7 +18,7 @@
           {#if catalogIsExample}<span class="text-[15px]">(Example listing for now.)</span>{/if}
         </p>
       </div>
-      <a href="./catalog.html" class="btn btn-primary">Browse the catalog<Icon icon={faArrowRight} /></a>
+      <a href="./catalog/" class="btn btn-primary">Browse the catalog<Icon icon={faArrowRight} /></a>
     </div>
     <ul class="grid gap-3.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
       {#each featured as p (p.id)}

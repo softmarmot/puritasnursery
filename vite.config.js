@@ -13,7 +13,7 @@ const seo = {
     // Keep the site out of search results until launch (see allowIndexing).
     if (!allowIndexing) out = out.replace('</head>', '<meta name="robots" content="noindex, nofollow" />\n</head>');
     // The business data only goes on the home page.
-    if (!ctx.path.endsWith('index.html')) return out;
+    if (ctx.path !== '/index.html') return out;
     return out
       .replace(
         '</head>',
@@ -27,11 +27,11 @@ export default defineConfig({
   base: './',
   plugins: [svelte(), tailwindcss(), seo],
   build: {
-    // Two pages: the home page and the plant catalog.
+    // Two pages: the home page and the plant catalog (served at /catalog/).
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        catalog: fileURLToPath(new URL('./catalog.html', import.meta.url))
+        catalog: fileURLToPath(new URL('./catalog/index.html', import.meta.url))
       }
     }
   }

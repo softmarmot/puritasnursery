@@ -1,5 +1,5 @@
 // Downloads one freely licensed photo per catalog plant from Wikimedia
-// Commons into public/catalog/<id>.jpg and records the credit in
+// Commons into public/plant-photos/<id>.jpg and records the credit in
 // src/lib/catalog-photos.json (the cards show it under each photo).
 //
 //   node scripts/fetch-plant-photos.mjs            # all plants
@@ -20,7 +20,7 @@ try {
   credits = JSON.parse(await readFile(creditsPath, 'utf8'));
 } catch {}
 const only = process.argv.slice(2);
-await mkdir('public/catalog', { recursive: true });
+await mkdir('public/plant-photos', { recursive: true });
 
 const strip = (s = '') => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -55,9 +55,9 @@ for (const [id, q] of Object.entries(queries)) {
     console.log(`DOWNLOAD FAILED ${id} ${img.status}`);
     continue;
   }
-  await writeFile(`public/catalog/${id}.jpg`, Buffer.from(await img.arrayBuffer()));
+  await writeFile(`public/plant-photos/${id}.jpg`, Buffer.from(await img.arrayBuffer()));
   credits[id] = {
-    src: `catalog/${id}.jpg`,
+    src: `plant-photos/${id}.jpg`,
     title: pick.title,
     author: strip(m.Artist?.value) || 'Unknown',
     license: m.LicenseShortName?.value,

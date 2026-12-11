@@ -8,7 +8,7 @@ import photos from './catalog-photos.json';
 export const catalogIsExample = true;
 
 // Photo credits, keyed by plant id. Filled by scripts/fetch-plant-photos.mjs
-// (freely licensed photos from Wikimedia Commons, saved in public/catalog/).
+// (freely licensed photos from Wikimedia Commons, saved in public/plant-photos/).
 export const plantPhotos = photos;
 
 export const catalogCategories = [

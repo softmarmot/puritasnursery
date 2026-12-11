@@ -10,7 +10,8 @@
 
   // Prefix for in-page links, so they lead back to the home page from other pages.
   let { home = '' } = $props();
-  const link = (href) => (href.startsWith('#') ? home + href : href);
+  const link = (href) =>
+    href.startsWith('#') ? home + href : href === 'catalog/' ? (home || './') + href : href;
 
   const year = new Date().getFullYear();
 </script>
@@ -33,7 +34,7 @@
         {/if}
       </div>
       {#each [
-        { title: 'Shop', links: [['#shop', 'Plants & flowers'], ['./catalog.html', 'Plant catalog'], ['#bulk', 'Bulk supplies'], ['#shop', 'Firewood'], ['#shop', 'Gift certificates']] },
+        { title: 'Shop', links: [['#shop', 'Plants & flowers'], ['catalog/', 'Plant catalog'], ['#bulk', 'Bulk supplies'], ['#shop', 'Firewood'], ['#shop', 'Gift certificates']] },
         { title: 'Visit', links: [['#visit', 'Hours'], [directionsHref, 'Directions'], ['#events', 'Events'], ['#story', 'Our story']] }
       ] as col}
         <div>
