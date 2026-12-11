@@ -58,11 +58,6 @@ const q = encodeURIComponent(`${business.name}, ${fullAddress}`);
 export const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
 export const mapEmbedSrc = `https://www.google.com/maps?q=${q}&output=embed`;
 
-// Color treatment for the Google map on the Visit section. The embed can't be
-// restyled by Google, so these are CSS filters over it (they tint the pin too).
-// 'forest' (current) | 'sage' | 'paper' | 'none'
-export const mapStyle = 'forest';
-
 const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export function jsonLd() {
