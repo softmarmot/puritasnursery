@@ -1,7 +1,7 @@
 <script>
   import { faPhone, faEnvelope, faLocationDot, faCarSide, faArrowRight } from '@fortawesome/free-solid-svg-icons';
   import Icon from '../lib/Icon.svelte';
-  import { business, fullAddress, telHref, mailHref, directionsHref, mapEmbedSrc } from '../lib/site.js';
+  import { business, fullAddress, telHref, mailHref, directionsHref, mapEmbedSrc, mapStyle } from '../lib/site.js';
   import { groupedHours, openStatus } from '../lib/hours.js';
 
   const rows = groupedHours();
@@ -64,10 +64,13 @@
         <iframe
           title="Map to {business.name}"
           src={mapEmbedSrc}
-          class="absolute inset-0 h-full w-full border-0"
+          class="map-{mapStyle} absolute inset-0 h-full w-full border-0"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
+        {#if mapStyle === 'forest'}
+          <div class="pointer-events-none absolute inset-0 bg-leaf opacity-55 mix-blend-color"></div>
+        {/if}
         <a class="btn btn-primary absolute right-[18px] bottom-[18px]" href={directionsHref} target="_blank" rel="noopener">
           Get directions <Icon icon={faArrowRight} />
         </a>
