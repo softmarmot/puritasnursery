@@ -4,7 +4,7 @@
   import Hero from './components/Hero.svelte';
   import SeasonBanner from './components/SeasonBanner.svelte';
   import Categories from './components/Categories.svelte';
-  import Catalog from './components/Catalog.svelte';
+  import CatalogTeaser from './components/catalog/CatalogTeaser.svelte';
   import Bulk from './components/Bulk.svelte';
   import Events from './components/Events.svelte';
   import Story from './components/Story.svelte';
@@ -27,7 +27,7 @@
   <Hero />
   <SeasonBanner />
   <Categories />
-  <Catalog />
+  <CatalogTeaser />
   <Bulk />
   <Events />
   <Story />

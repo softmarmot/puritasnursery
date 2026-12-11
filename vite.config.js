@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
@@ -7,9 +8,11 @@ import { business, jsonLd } from './src/lib/site.js';
 // reads hours, phone and address without running any JavaScript.
 const seo = {
   name: 'puritas-seo',
-  transformIndexHtml(html) {
-    return html
-      .replaceAll('%SITE_URL%', business.siteUrl)
+  transformIndexHtml(html, ctx) {
+    const out = html.replaceAll('%SITE_URL%', business.siteUrl);
+    // The business data only goes on the home page.
+    if (!ctx.path.endsWith('index.html')) return out;
+    return out
       .replace(
         '</head>',
         `<script type="application/ld+json">${JSON.stringify(jsonLd())}</script>\n</head>`
@@ -20,5 +23,14 @@ const seo = {
 export default defineConfig({
   // Relative asset paths work on username.github.io/repo-name/ and on a custom domain.
   base: './',
-  plugins: [svelte(), tailwindcss(), seo]
+  plugins: [svelte(), tailwindcss(), seo],
+  build: {
+    // Two pages: the home page and the plant catalog.
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        catalog: fileURLToPath(new URL('./catalog.html', import.meta.url))
+      }
+    }
+  }
 });

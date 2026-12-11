@@ -55,4 +55,5 @@ Until then, the form opens the visitor's email app with the message filled in.
 - [ ] Set up `business.formEndpoint`.
 - [ ] Replace `public/og-image.png` (link preview image) with a real photo, 1200 × 630.
 - [ ] Claim or update the Google Business Profile with the same hours, so search results match the site.
-- [ ] Replace the example plant catalog (`src/lib/catalog.js`) with real stock from Dale, then set `catalogIsExample = false` to hide the "Example listing" notice. Or remove `<Catalog />` from `App.svelte` if the catalog is not wanted.
+- [ ] Replace the example plant catalog (`src/lib/catalog.js`, shown on `catalog.html` with a teaser on the home page) with real stock from Dale, then set `catalogIsExample = false` to hide the "Example listing" notice.
+- [ ] Add catalog photos: `npm run photos` downloads one freely licensed Wikimedia Commons photo per plant into `public/catalog/` and saves the credits the cards display. Needs access to commons.wikimedia.org and upload.wikimedia.org. Check every photo, and pin a better one in `scripts/plant-photo-queries.json` if needed. Real photos of Dale's own plants are better still.
