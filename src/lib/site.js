@@ -60,8 +60,8 @@ export const mapEmbedSrc = `https://www.google.com/maps?q=${q}&output=embed`;
 
 // Color treatment for the Google map on the Visit section. The embed can't be
 // restyled by Google, so these are CSS filters over it (they tint the pin too).
-// 'sage' (default) | 'paper' | 'forest' | 'none'
-export const mapStyle = 'sage';
+// 'forest' (current) | 'sage' | 'paper' | 'none'
+export const mapStyle = 'forest';
 
 const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
